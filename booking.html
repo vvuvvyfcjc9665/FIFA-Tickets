@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حجز التذاكر - FIFA Tickets</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* --- المتغيرات والألوان --- */
+:root {
+    --primary: #00d26a;
+    --primary-dark: ->00b359;
+    --bg-dark: #031018;
+    --bg-card: #071824;
+    --text-light: #ffffff;
+    --text-gray: #b3c3d1;
+    --border: rgba(255, 255, 255, 0.1);
+    --seat-avail: #ffffff;
+    --seat-selected: var(--primary);
+    --seat-occupied: #2c3e50;
+    --screen-glow: rgba(255, 255, 255, 0.7);
+}
+
+*{ margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+body{
+    background: var(--bg-dark);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar */
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 40px; background: rgba(6, 19, 29, 0.95); border-bottom: 1px solid var(--border);
+}
+.logo { font-size: 24px; font-weight: 900; color: var(--primary); text-decoration: none; }
+.back-link { color: var(--text-gray); text-decoration: none; transition: 0.3s; }
+.back-link:hover { color: var(--text-light); }
+
+/* Main Layout */
+.booking-container {
+    display: flex;
+    flex: 1;
+    padding: 40px;
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Left Section: Seat Map */
+.seat-map-section {
+    flex: 2;
+    background: var(--bg-card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.screen {
+    background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+    height: 80px;
+    width: 100%;
+    margin-bottom: 30px;
+    transform: perspective(1000px) rotateX(-10deg);
+    box-shadow: 0 20px 50px var(--screen-glow);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.5);
+    font-weight: bold;
+    letter-spacing: 5px;
+}
+
+.seats-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.seat {
+    width: 40px;
+    height: 40px;
+    background-color: var(--seat-avail);
+    border-radius: 8px 8px 12px 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.seat:not(.occupied):hover { transform: scale(1.2); }
+.seat.occupied { background-color: var(--seat-occupied); cursor: not-allowed; opacity: 0.5; }
+.seat.selected { background-color: var(--seat-selected); box-shadow: 0 0 15px var(--seat-selected); border: 2px solid #fff; }
+.seat:nth-of-type(4) { margin-right: 25px; }
+.seat:nth-of-type(8) { margin-right: 25px; }
+
+.legend {
+    display: flex; gap: 20px; background: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 50px;
+}
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-gray); }
+.legend-color { width: 15px; height: 15px; border-radius: 4px; }
+
+/* Right Section: Form */
+.booking-summary-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.match-card-mini {
+    background: linear-gradient(135deg, var(--bg-card), #0a2530);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.teams { text-align: center; }
+.team-name { font-weight: bold; font-size: 14px; display: block; }
+.vs { font-size: 12px; color: var(--primary); background: rgba(0,210,106,0.1); padding: 5px; border-radius: 50%; }
+
+.form-card {
+    background: var(--bg-card);
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+}
+
+.summary-row {
+    display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: var(--text-gray);
+}
+.total-row {
+    display: flex; justify-content: space-between; margin-top: 20px; padding-top: 15px;
+    border-top: 1px solid var(--border); font-size: 18px; font-weight: bold; color: var(--text-light);
+}
+
+.input-group { margin-bottom: 15px; }
+.input-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-gray); }
+.input-group input {
+    width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    border-radius: 8px; color: white; outline: none;
+}
+.input-group input:focus { border-color: var(--primary); }
+
+.btn-confirm {
+    width: 100%; padding: 15px; background: var(--primary); border: none; border-radius: 12px;
+    color: #000; font-weight: 900; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 10px;
+}
+.btn-confirm:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 210, 106, 0.3); }
+.btn-confirm:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--bg-card); border: 1px solid var(--primary); color: var(--text-light);
+    padding: 15px 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 2000; display: flex; align-items: center; gap: 10px; opacity: 0; transition: 0.5s;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+@media (max-width: 900px) {
+    .booking-container { flex-direction: column; padding: 20px; }
+    .seats-grid { gap: 10px; }
+    .seat { width: 30px; height: 30px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">FIFA</a>
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-right"></i> إلغاء والعودة</a>
+</nav>
+
+<div class="booking-container">
+    
+    <div class="seat-map-section">
+        <div class="screen">الملعب</div>
+        <div class="seats-grid" id="seatsGrid"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--seat-avail);"></div>
+                <span>متاح</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--seat-selected);"></div>
+                <span>محدد</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--seat-occupied);"></div>
+                <span>محجوز</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="booking-summary-section">
+        <div class="match-card-mini">
+            <div class="teams">
+                <span class="team-name" id="homeTeam">ريال مدريد</span>
+                <span style="font-size:10px; color:#aaa;">VS</span>
+                <span class="team-name" id="awayTeam">بايرن ميونخ</span>
+            </div>
+            <div class="vs"><i class="fas fa-futbol"></i></div>
+        </div>
+
+        <div class="form-card">
+            <h3 style="margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">ملخص الطلب</h3>
+            <div class="summary-row">
+                <span>سعر التذكرة:</span>
+                <span>250 ر.س</span>
+            </div>
+            <div class="summary-row">
+                <span>المقاعد المختارة:</span>
+                <span id="selectedCount">0</span>
+            </div>
+            <div class="total-row">
+                <span>الإجمالي:</span>
+                <span id="totalPrice">0 ر.س</span>
+            </div>
+
+            <h3 style="margin: 20px 0 15px 0; font-size: 16px;">بيانات الحاجز</h3>
+            <div class="input-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="custName" placeholder="الاسم الثلاثي" required>
+            </div>
+            <div class="input-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="custEmail" placeholder="username@example.com" required>
+            </div>
+
+            <h3 style="margin: 20px 0 15px 0; font-size: 16px;">بيانات الدفع (تجريبي)</h3>
+            <div class="input-group">
+                <label>رقم البطاقة</label>
+                <input type="text" placeholder="**** **** **** ****">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex:1">
+                    <label>الانتهاء</label>
+                    <input type="text" placeholder="MM/YY">
+                </div>
+                <div class="input-group" style="flex:1">
+                    <label>CVC</label>
+                    <input type="text" placeholder="123">
+                </div>
+            </div>
+
+            <button class="btn-confirm" id="confirmBtn">تأكيد الحجز</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">تمت العملية</span>
+</div>
+
+<script>
+    const ticketPrice = 250;
+    let selectedSeats = [];
+
+    const seatsGrid = document.getElementById('seatsGrid');
+    const selectedCountEl = document.getElementById('selectedCount');
+    const totalPriceEl = document.getElementById('totalPrice');
+
+    // إنشاء المقاعد
+    function initSeats() {
+        console.log('🟢 مقاعد بدأت في الظهور...');
+        for (let i = 0; i < 48; i++) {
+            const seat = document.createElement('div');
+            seat.classList.add('seat');
+
+            if (Math.random() < 0.2) {
+                seat.classList.add('occupied');
+            } else {
+                seat.addEventListener('click', () => toggleSeat(seat));
+            }
+
+            seatsGrid.appendChild(seat);
+        }
+    }
+
+    // اختيار/إلغاء المقعد
+    function toggleSeat(seat) {
+        if (seat.classList.contains('occupied')) return;
+
+        seat.classList.toggle('selected');
+
+        if (seat.classList.contains('selected')) {
+            selectedSeats.push(seat);
+        } else {
+            selectedSeats = selectedSeats.filter(s => s !== seat);
+        }
+
+        updateSummary();
+    }
+
+    // تحديث السعر
+    function updateSummary() {
+        selectedCountEl.innerText = selectedSeats.length;
+        totalPriceEl.innerText = (selectedSeats.length * ticketPrice) + ' ر.س';
+    }
+
+    // إعادة الزر
+    function resetButton() {
+        const btn = document.getElementById('confirmBtn');
+        btn.innerText = 'تأكيد الحجز';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+
+    // Toast
+    function showToast(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        toastMessage.innerText = msg;
+        toast.classList.add('show');
+
+        toast.style.borderColor = (type === 'error') ? '#ff4d4d' : 'var(--primary)';
+
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // الحجز
+    async function confirmBooking() {
+        const btn = document.getElementById('confirmBtn');
+        const fullName = document.getElementById('custName').value.trim();
+        const email = document.getElementById('custEmail').value.trim();
+
+        const homeTeam = document.getElementById('homeTeam').innerText;
+        const awayTeam = document.getElementById('awayTeam').innerText;
+        const matchName = `${homeTeam} × ${awayTeam}`;
+
+        if (selectedSeats.length === 0) {
+            showToast('الرجاء اختيار مقعد', 'error');
+            return;
+        }
+
+        if (!fullName || !email) {
+            showToast('الرجاء تعبئة البيانات', 'error');
+            return;
+        }
+
+        btn.innerText = 'جاري الإرسال...';
+        btn.disabled = true;
+
+        const bookingData = {
+            full_name: fullName,
+            email: email,
+            match_name: matchName,
+            tickets_count: selectedSeats.length,
+            total_price: selectedSeats.length * ticketPrice
+        };
+
+        try {
+            console.log("🚀 START FETCH");
+            console.log("DATA READY", bookingData);
+
+            const response = await fetch('/api/book', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bookingData)
+            });
+
+            const result = await response.json();
+
+            console.log("📥 Server Response:", result);
+
+            if (result.status === 'success') {
+                showToast('🎉 تم الحجز بنجاح!', 'success');
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+
+            } else {
+                showToast('❌ فشل الحجز: ' + result.message, 'error');
+                resetButton();
+            }
+
+        } catch (error) {
+            console.error('🚨 Connection Error:', error);
+            showToast('حدث خطأ في الاتصال', 'error');
+            resetButton();
+        }
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', confirmBooking);
+
+    document.addEventListener('DOMContentLoaded', initSeats);
+</script>
+
+</body>
+</html>

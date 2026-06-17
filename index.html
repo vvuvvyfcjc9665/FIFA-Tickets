@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA Tickets - الحجز الرسمي</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* --- المتغيرات والألوان --- */
+:root {
+    --primary: #00d26a;
+    --primary-dark: #00b359;
+    --bg-dark: #031018;
+    --bg-card: #071824;
+    --text-light: #ffffff;
+    --text-gray: #b3c3d1;
+    --border: #123344;
+}
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body{
+    background: var(--bg-dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+/* --- شريط التنقل (Navbar) --- */
+.navbar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: rgba(6, 19, 29, 0.95);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+}
+
+.logo{
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.nav-links{
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-links a{
+    color: var(--text-light);
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+    position: relative;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    right: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: 0.3s;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.btn-login{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.btn-login:hover {
+    background: var(--primary);
+    color: #000;
+}
+
+.menu-toggle { display: none; font-size: 24px; color: white; cursor: pointer; }
+
+/* --- الواجهة الرئيسية (Hero Section) --- */
+.hero{
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    background: linear-gradient(to top, var(--bg-dark) 5%, rgba(3, 16, 24, 0.8) 50%, rgba(3, 16, 24, 0.3) 100%), 
+                url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=1920') no-repeat center center/cover;
+    overflow: hidden;
+}
+
+.hero-content{
+    max-width: 600px;
+    z-index: 20;
+    position: relative;
+    animation: slideInRight 1s ease-out;
+}
+
+.hero-content h1{
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.hero-content span{ color: var(--primary); display: block; }
+
+.hero-content p{
+    font-size: 18px;
+    line-height: 1.8;
+    color: #e2ecf5;
+    margin-bottom: 35px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    opacity: 0.9;
+}
+
+.btn-main{
+    display: inline-block;
+    background: var(--primary);
+    color: #000;
+    padding: 16px 40px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 10px 30px rgba(0, 210, 106, 0.4);
+    transition: 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-main:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 15px 40px rgba(0, 210, 106, 0.6);
+    background: #00ff7f;
+}
+
+/* منطقة اللاعبين */
+.hero-players-container {
+    position: absolute; left: 0; bottom: 0; width: 60%; height: 100%; pointer-events: none;
+}
+
+.player-cutout {
+    position: absolute; bottom: -20px;
+    filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+}
+
+@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
+
+.mbappe { left: 5%; height: 85%; z-index: 11; animation: float 4s ease-in-out infinite; }
+.haaland { left: 28%; height: 95%; z-index: 13; animation: float 5s ease-in-out infinite 0.5s; }
+.messi { left: 52%; height: 90%; z-index: 12; animation: float 4.5s ease-in-out infinite 1s; }
+
+.hero::after {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 200px;
+    background: linear-gradient(to top, var(--bg-dark), transparent); z-index: 15;
+}
+
+/* --- الأقسام العامة --- */
+.section{ padding: 80px 60px; position: relative; z-index: 30; }
+.section-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 40px; }
+.section-title{
+    font-size: 36px; font-weight: 800; position: relative; padding-right: 20px;
+}
+.section-title::before {
+    content: ''; position: absolute; right: 0; top: 10%; height: 80%; width: 5px;
+    background: var(--primary); border-radius: 5px;
+}
+
+/* --- بطاقات المباريات --- */
+.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+.card{
+    background: var(--bg-card); padding: 30px; border-radius: 20px; border: 1px solid var(--border);
+    transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+}
+.card:hover { border-color: var(--primary); transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+
+.match-teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.team-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 45%; }
+.team-logo {
+    width: 80px; height: 80px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; border: 2px solid var(--border);
+    transition: 0.3s; padding: 15px;
+}
+.team-logo img { width: 100%; height: 100%; object-fit: contain; }
+.card:hover .team-logo { border-color: var(--primary); background: rgba(0, 210, 106, 0.1); transform: rotate(10deg); }
+.team-box span { font-size: 16px; font-weight: 700; text-align: center; }
+.vs-divider {
+    font-size: 14px; font-weight: 900; color: var(--primary); background: rgba(0, 210, 106, 0.1);
+    padding: 8px 15px; border-radius: 20px; border: 1px solid rgba(0, 210, 106, 0.2);
+}
+.match-details {
+    text-align: center; color: var(--text-gray); margin-bottom: 20px;
+    display: flex; justify-content: space-around; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px;
+}
+
+/* --- تنسيق زر الحجز الجديد --- */
+.card-btn {
+    display: flex;
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 16px;
+    transition: 0.3s;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none; /* إزالة الخط تحت الرابط */
+    color: #000;
+    cursor: pointer;
+}
+.card-btn:hover { background: var(--primary-dark); color: white; transform: translateY(-2px); }
+
+/* --- نموذج التواصل --- */
+.contact-form-container {
+    max-width: 700px; margin: 0 auto; background: var(--bg-card); padding: 40px;
+    border-radius: 20px; border: 1px solid var(--border);
+}
+.contact-form { display: flex; flex-direction: column; gap: 20px; }
+.contact-form input, .contact-form textarea {
+    padding: 18px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 12px; color: white; font-size: 16px; outline: none; transition: 0.3s;
+}
+.contact-form input:focus, .contact-form textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0, 210, 106, 0.1); }
+
+/* --- التذييل (Footer) --- */
+footer { text-align: center; padding: 40px; background: #020a0f; margin-top: 80px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-gray); }
+
+/* --- Toast --- */
+.toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: #fff; color: #000; padding: 15px 30px; border-radius: 50px;
+    font-weight: bold; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: flex; align-items: center; gap: 10px; z-index: 2000; opacity: 0;
+    transition: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast i { color: var(--primary-dark); }
+
+/* --- Mobile --- */
+@media (max-width: 992px) {
+    .hero { flex-direction: column; justify-content: center; text-align: center; padding-top: 100px; }
+    .hero-content { margin: 0 auto; }
+    .hero-players-container { position: relative; width: 100%; height: 300px; margin-top: 30px; display: flex; justify-content: center; }
+    .player-cutout { position: relative; height: 200px !important; left: auto !important; margin: 0 5px; }
+    .mbappe { order: 2; } .haaland { order: 1; height: 220px !important; } .messi { order: 3; }
+}
+
+@media (max-width: 768px) {
+    .navbar { padding: 15px 20px; }
+    .nav-links {
+        position: fixed; top: 70px; right: -100%; width: 100%; height: calc(100vh - 70px);
+        background: var(--bg-dark); flex-direction: column; justify-content: center; align-items: center;
+        transition: 0.4s; border-top: 1px solid var(--border);
+    }
+    .nav-links.active { right: 0; }
+    .btn-login { display: none; }
+    .menu-toggle { display: block; }
+    .hero-content h1 { font-size: 40px; }
+    .section { padding: 60px 20px; }
+}
+</style>
+</head>
+
+<body>
+<!-- التنبيه المنبثق -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-message">تمت العملية بنجاح</span></div>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">FIFA</a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#home" onclick="closeMenu()">الرئيسية</a></li>
+        <li><a href="#matches" onclick="closeMenu()">المباريات</a></li>
+        <li><a href="#tournaments" onclick="closeMenu()">البطولات</a></li>
+        <li><a href="#contact" onclick="closeMenu()">تواصل معنا</a></li>
+    </ul>
+    <a href="login.html" class="btn-login">تسجيل الدخول</a>
+    <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>احجز تذكرتك إلى<br><span>أقوى مباريات FIFA</span></h1>
+        <p>استمتع بأفضل المباريات العالمية واحجز تذكرتك بسهولة وأمان من خلال منصة FIFA الرسمية للجماهير.</p>
+        <a href="#matches" class="btn-main">احجز الآن <i class="fas fa-ticket-alt" style="margin-right:8px;"></i></a>
+    </div>
+    <div class="hero-players-container">
+        <img src="Jude belligham.jpg" alt="belligham">
+    </div>
+</section>
+
+<!-- Matches Section -->
+<section class="section" id="matches">
+    <div class="section-header">
+        <h2 class="section-title">المباريات القادمة</h2>
+        <a href="#" style="color:var(--primary); text-decoration:none; font-weight:bold;">عرض الكل <i class="fas fa-arrow-left"></i></a>
+    </div>
+    <div class="cards">
+        <!-- Card 1 -->
+        <div class="card">
+            <div class="match-teams">
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg" alt="Real Madrid"></div>
+                    <span>ريال مدريد</span>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg" alt="Bayern Munich"></div>
+                    <span>بايرن ميونخ</span>
+                </div>
+            </div>
+            <div class="match-details">
+                <span><i class="far fa-calendar-alt"></i> 20 يوليو 2026</span>
+                <span><i class="fas fa-tags"></i> 250 ر.س</span>
+            </div>
+            <!-- تم تغيير الزر لرابط -->
+            <a href="booking.html" class="card-btn">
+                <i class="fas fa-shopping-cart"></i> حجز التذكرة
+            </a>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card">
+            <div class="match-teams">
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona.svg" alt="Barcelona"></div>
+                    <span>برشلونة</span>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg" alt="PSG"></div>
+                    <span>باريس سان جيرمان</span>
+                </div>
+            </div>
+            <div class="match-details">
+                <span><i class="far fa-calendar-alt"></i> 22 يوليو 2026</span>
+                <span><i class="fas fa-tags"></i> 300 ر.س</span>
+            </div>
+           <button class="card-btn" onclick="bookTicket()">
+    <i class="fas fa-shopping-cart"></i> حجز التذكرة
+</button>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card">
+            <div class="match-teams">
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" alt="Man City"></div>
+                    <span>مانشستر سيتي</span>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" alt="Liverpool"></div>
+                    <span>ليفربول</span>
+                </div>
+            </div>
+            <div class="match-details">
+                <span><i class="far fa-calendar-alt"></i> 25 يوليو 2026</span>
+                <span><i class="fas fa-tags"></i> 280 ر.س</span>
+            </div>
+            <a href="booking.html" class="card-btn">
+                <i class="fas fa-shopping-cart"></i> حجز التذكرة
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- Tournaments Section -->
+<section class="section" id="tournaments">
+    <div class="section-header"><h2 class="section-title">البطولات</h2></div>
+    <div class="cards">
+        <div class="card tournament-card" style="text-align: center; padding: 40px;">
+            <i class="fas fa-trophy" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h3>كأس العالم</h3>
+            <p style="color:#aaa; margin-top:10px;">الحدث الأكبر في عالم كرة القدم</p>
+        </div>
+        <div class="card tournament-card" style="text-align: center; padding: 40px;">
+            <i class="fas fa-medal" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h3>دوري الأبطال</h3>
+            <p style="color:#aaa; margin-top:10px;">صراع العمالقة الأوروبيين</p>
+        </div>
+        <div class="card tournament-card" style="text-align: center; padding: 40px;">
+            <i class="fas fa-futbol" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h3>الدوري الإسباني</h3>
+            <p style="color:#aaa; margin-top:10px;">أقوى دوريات العالم</p>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="section" id="contact">
+    <div class="section-header"><h2 class="section-title">تواصل معنا</h2></div>
+    <div class="contact-form-container">
+        <form class="contact-form" onsubmit="handleContact(event)">
+            <input type="text" placeholder="الاسم الكامل" required>
+            <input type="email" placeholder="البريد الإلكتروني" required>
+            <textarea placeholder="اكتب رسالتك أو استفسارك هنا..." required></textarea>
+            <button type="submit" class="btn-main" style="border-radius: 12px; text-align:center;">إرسال الرسالة</button>
+        </form>
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 FIFA Ticket Booking System. جميع الحقوق محفوظة.</p>
+</footer>
+
+<script>
+    function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
+    function closeMenu() { document.getElementById('navLinks').classList.remove('active'); }
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-message').innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function handleContact(e) {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        const old = btn.innerText;
+        btn.innerText = 'جاري الإرسال...';
+        setTimeout(() => { showToast('شكراً لك! تم استلام رسالتك.'); e.target.reset(); btn.innerText = old; }, 1500);
+    }
+</script>
+
+</body>
+</html>
